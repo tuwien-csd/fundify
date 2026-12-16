@@ -38,6 +38,11 @@ import {
   AddressFormComponent,
   AddressFormFactory,
 } from '../../../shared/components/address-form/address-form.component';
+import {
+  normalizeRisId,
+  RIS_ID_HINT,
+  RIS_ID_PATTERN,
+} from '../../../shared/utils/ris-id-util';
 
 type UniversityDetailsForm = {
   name: FormArray;
@@ -78,6 +83,8 @@ export class UniversityDetailEditComponent {
   protected readonly UNIVERSITY_DETAILS_CONSTANTS =
     UNIVERSITY_DETAILS_CONSTANTS;
   protected readonly BUTTON_LABELS = BUTTON_LABELS;
+  protected readonly RIS_ID_PATTERN = RIS_ID_PATTERN;
+  protected readonly RIS_ID_HINT = RIS_ID_HINT;
 
   university = input<UniversityWebModel | undefined | null>();
 
@@ -131,7 +138,7 @@ export class UniversityDetailEditComponent {
       acronym: form.acronym ?? '',
       emailDomain: form.emailDomain ?? undefined,
       website: form.website ?? '',
-      risId: form.risId ?? undefined,
+      risId: normalizeRisId(form.risId),
       submissionSystem: form.submissionSystem ?? undefined,
       postAddress: form.postAddress,
       phone: form.phone ?? undefined,

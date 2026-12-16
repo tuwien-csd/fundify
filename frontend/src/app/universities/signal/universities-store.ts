@@ -21,6 +21,7 @@ import {
 } from '../models/university.interface';
 import { UNIVERSITY_DETAILS_CONSTANTS } from '../universities.constants';
 import { equalsIgnoreCase } from '../../shared/utils/string-utils';
+import { risIdAwareErrorMessage } from '../../shared/utils/ris-id-util';
 
 export const UniversitiesStore = signalStore(
   { providedIn: 'root' },
@@ -34,12 +35,9 @@ export const UniversitiesStore = signalStore(
       universityToCreate: UniversityCreateWebModel
     ): Promise<UniversityWebModel | undefined> {
       try {
-        const response = await backendService.client.POST(
-          '/api/universities',
-          {
-            body: universityToCreate,
-          }
-        );
+        const response = await backendService.client.POST('/api/universities', {
+          body: universityToCreate,
+        });
         if (response.data) {
           notificationService.success(
             UNIVERSITY_DETAILS_CONSTANTS.CREATION_SUCCESS
@@ -48,7 +46,10 @@ export const UniversitiesStore = signalStore(
           return response.data;
         } else {
           notificationService.error(
-            UNIVERSITY_DETAILS_CONSTANTS.ERRORS.GENERIC_ERROR
+            risIdAwareErrorMessage(
+              response.error,
+              UNIVERSITY_DETAILS_CONSTANTS.ERRORS.GENERIC_ERROR
+            )
           );
           return undefined;
         }

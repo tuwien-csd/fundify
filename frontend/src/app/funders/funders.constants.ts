@@ -30,7 +30,7 @@ export const FUNDER_DETAILS_CONSTANTS = {
   COUNTRY_CODE_LABEL: 'Country Code',
   COUNTRY_CODE_PLACEHOLDER: 'Enter Country Code',
   RIS_ID_LABEL: 'RisId',
-  RIS_ID_PLACEHOLDER: 'Enter RisId',
+  RIS_ID_PLACEHOLDER: 'e.g. ris:UE:orgunit:3000',
   PHONE_LABEL: 'Phone',
   PHONE_PLACEHOLDER: 'Enter Phone Number',
   WEBSITE_LABEL: 'Website',

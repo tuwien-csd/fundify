@@ -16,7 +16,7 @@ import {
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
-  Validators
+  Validators,
 } from '@angular/forms';
 import { ViewEnum } from '../../../shared/models/enums/view.enum';
 import { BUTTON_LABELS } from '../../../shared/shared.constants';
@@ -38,6 +38,11 @@ import { FundersStore } from '../../signal/funders-store';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { ROUTER_LINKS } from '../../../core/router-links.constants';
+import {
+  normalizeRisId,
+  RIS_ID_HINT,
+  RIS_ID_PATTERN,
+} from '../../../shared/utils/ris-id-util';
 import { MatCheckbox } from '@angular/material/checkbox';
 import {
   AddressFormComponent,
@@ -84,6 +89,8 @@ export class FunderDetailEditComponent {
 
   protected readonly FUNDER_DETAILS_CONSTANTS = FUNDER_DETAILS_CONSTANTS;
   protected readonly BUTTON_LABELS = BUTTON_LABELS;
+  protected readonly RIS_ID_PATTERN = RIS_ID_PATTERN;
+  protected readonly RIS_ID_HINT = RIS_ID_HINT;
 
   funder = input<FunderWebModel | undefined | null>();
   @Output() save = new EventEmitter<void>();
@@ -132,7 +139,7 @@ export class FunderDetailEditComponent {
       }),
       submissionSystem: this.fb.control(this.funder()?.submissionSystem),
       externallyAdministered: this.fb.control(
-          this.funder()?.externallyAdministered
+        this.funder()?.externallyAdministered
       ),
     });
   });
@@ -149,7 +156,7 @@ export class FunderDetailEditComponent {
       crossRefDoi: form.crossRefDoi ?? undefined,
       website: form.website ?? '',
       submissionSystem: form.submissionSystem ?? undefined,
-      risId: form.risId ?? undefined,
+      risId: normalizeRisId(form.risId),
       identifiers: undefined,
       externallyAdministered: form.externallyAdministered ?? false,
     };
@@ -167,7 +174,7 @@ export class FunderDetailEditComponent {
       crossRefDoi: form.crossRefDoi ?? undefined,
       website: form.website ?? '',
       submissionSystem: form.submissionSystem ?? undefined,
-      risId: form.risId ?? undefined,
+      risId: normalizeRisId(form.risId),
       identifiers: this.funder()?.identifiers ?? undefined,
       externallyAdministered: form.externallyAdministered ?? false,
     };

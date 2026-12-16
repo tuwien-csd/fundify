@@ -15,7 +15,7 @@ export const UNIVERSITY_DETAILS_CONSTANTS = {
   NAME_LABEL: 'Name',
   NAME_PLACEHOLDER: 'Enter University Name',
   RIS_ID_LABEL: 'RisId',
-  RIS_ID_PLACEHOLDER: 'Enter RisId',
+  RIS_ID_PLACEHOLDER: 'e.g. ris:UE:orgunit:3000',
   ACRONYM_LABEL: 'Acronym',
   ACRONYM_PLACEHOLDER: 'Enter Acronym',
   MAIL_DOMAIN_LABEL: 'Email Domain',
