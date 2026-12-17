@@ -93,6 +93,12 @@ quarkus:
     open-api-version: 3.1.1
     management:
       enabled: false
+    # Pin the security scheme. Without this Quarkus picks the first security extension it
+    # finds (oidc or smallrye-jwt) and the order differs between builds, so Swagger UI
+    # flips between the OIDC login (client credentials) and a plain bearer token field.
+    # Both values are build-time properties; prod overrides the URL below.
+    security-scheme: oidc
+    oidc-open-id-connect-url: ${refop.auth.server.url}/.well-known/openid-configuration
   http:
     cors:
       ~: true
@@ -307,6 +313,10 @@ cron:
 
 "%prod":
   quarkus:
+    smallrye-openapi:
+      # Build-time property: the image is built once and used for staging and prod,
+      # which share this realm.
+      oidc-open-id-connect-url: https://id.arisnet.ac.at/realms/fundify/.well-known/openid-configuration
     log:
       console:
         level: INFO
