@@ -21,6 +21,7 @@ import { BackendServiceV2 } from '../../core/services/backend-service-v2.service
 import { NotificationService } from '../../shared/services/notification-service.service';
 import { FUNDER_DETAILS_CONSTANTS } from '../funders.constants';
 import { equalsIgnoreCase } from '../../shared/utils/string-utils';
+import { risIdAwareErrorMessage } from '../../shared/utils/ris-id-util';
 
 export const FundersStore = signalStore(
   { providedIn: 'root' },
@@ -45,7 +46,10 @@ export const FundersStore = signalStore(
           return response.data;
         } else {
           notificationService.error(
-            FUNDER_DETAILS_CONSTANTS.ERRORS.GENERIC_ERROR
+            risIdAwareErrorMessage(
+              response.error,
+              FUNDER_DETAILS_CONSTANTS.ERRORS.GENERIC_ERROR
+            )
           );
           return undefined;
         }
@@ -71,7 +75,10 @@ export const FundersStore = signalStore(
           return response.data;
         } else {
           notificationService.error(
-            FUNDER_DETAILS_CONSTANTS.ERRORS.GENERIC_ERROR
+            risIdAwareErrorMessage(
+              response.error,
+              FUNDER_DETAILS_CONSTANTS.ERRORS.GENERIC_ERROR
+            )
           );
           return undefined;
         }
@@ -99,14 +106,11 @@ export const FundersStore = signalStore(
     },
     async fetchById(id: string): Promise<FunderWebModel | undefined> {
       try {
-        const response = await backendService.client.GET(
-          '/api/funders/{id}',
-          {
-            params: {
-              path: { id: id },
-            },
-          }
-        );
+        const response = await backendService.client.GET('/api/funders/{id}', {
+          params: {
+            path: { id: id },
+          },
+        });
         if (response.data) {
           const funder: FunderWebModel = response.data;
           patchState(store, addEntity(funder));

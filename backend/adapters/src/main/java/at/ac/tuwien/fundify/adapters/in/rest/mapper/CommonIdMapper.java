@@ -14,8 +14,15 @@ public interface CommonIdMapper {
 
     CommonIdMapper INSTANCE = Mappers.getMapper(CommonIdMapper.class);
 
+    /**
+     * Maps a RIS ID coming from a client. Blank values are treated as "no RIS ID". Invalid values throw
+     * {@link at.ac.tuwien.fundify.domain.common.exceptions.InvalidRisIdException}, which is returned as 400.
+     */
     default RisId stringToRisId(String source) {
-        return source != null ? RisId.fromString(source) : null;
+        if (source == null || source.isBlank()) {
+            return null;
+        }
+        return RisId.parseString(source.trim());
     }
 
     default String risIdToString(RisId source) {

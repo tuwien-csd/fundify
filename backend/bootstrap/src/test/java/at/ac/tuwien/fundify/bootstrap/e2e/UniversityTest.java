@@ -5,17 +5,24 @@ import static at.ac.tuwien.fundify.adapters.in.rest.constants.FundingEntityMetho
 import static at.ac.tuwien.fundify.adapters.in.rest.constants.FundingEntityMethodPath.PATH_PARAM_ID;
 import static io.restassured.RestAssured.given;
 
+import at.ac.tuwien.fundify.adapters.in.rest.dto.TranslatedTextWebModel;
+import at.ac.tuwien.fundify.adapters.in.rest.dto.UniversityCreateWebModel;
 import at.ac.tuwien.fundify.adapters.in.rest.dto.UniversityWebModel;
+import at.ac.tuwien.fundify.adapters.in.rest.dto.enums.ELanguageWebModel;
+import at.ac.tuwien.fundify.adapters.in.rest.dto.enums.ETranslationWebModel;
 import at.ac.tuwien.fundify.adapters.in.rest.resources.UniversityResource;
 import at.ac.tuwien.fundify.adapters.out.persistence.mongo.annotating.UniversityMongoEntity;
+import at.ac.tuwien.fundify.bootstrap.utils.users.WithAdminUser;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
+import io.restassured.http.ContentType;
 import java.util.List;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.hamcrest.Matchers;
 
 @QuarkusTest
 @TestHTTPEndpoint(UniversityResource.class)
@@ -85,5 +92,68 @@ class UniversityTest {
                 .get(BY_ID)
                 .then()
                 .statusCode(404);
+    }
+
+    @Test
+    @WithAdminUser
+    void givenInvalidRisId_whenAddUniversity_thenReturnsBadRequest() {
+        given()
+                .contentType(ContentType.JSON)
+                .body(generateUniversityCreateWebModel("JKU"))
+                .when()
+                .post()
+                .then()
+                .statusCode(400)
+                .body("code", Matchers.equalTo("INVALID_RIS_ID"));
+
+        Assertions.assertEquals(0, UniversityMongoEntity.count());
+    }
+
+    @Test
+    @WithAdminUser
+    void givenBlankRisId_whenAddUniversity_thenCreatesUniversityWithoutRisId() {
+        UniversityWebModel response = given()
+                .contentType(ContentType.JSON)
+                .body(generateUniversityCreateWebModel(" "))
+                .when()
+                .post()
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(UniversityWebModel.class);
+
+        Assertions.assertNotNull(response.id());
+        Assertions.assertNull(response.risId());
+    }
+
+    @Test
+    @WithAdminUser
+    void givenValidRisId_whenAddUniversity_thenCreatesUniversityWithRisId() {
+        UniversityWebModel response = given()
+                .contentType(ContentType.JSON)
+                .body(generateUniversityCreateWebModel("ris:UE:orgunit:9999"))
+                .when()
+                .post()
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(UniversityWebModel.class);
+
+        Assertions.assertEquals("ris:UE:orgunit:9999", response.risId());
+    }
+
+    private UniversityCreateWebModel generateUniversityCreateWebModel(String risId) {
+        return new UniversityCreateWebModel(
+                risId,
+                List.of(new TranslatedTextWebModel("Johannes Kepler Universität Linz",
+                        ELanguageWebModel.GERMAN, ETranslationWebModel.ORIGINAL)),
+                "JKU",
+                null,
+                "https://www.jku.at",
+                null,
+                null,
+                null,
+                null
+        );
     }
 }
