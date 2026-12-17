@@ -6,6 +6,11 @@ info:
 tags:
   - name: public
     description: RIS Synergy Funding API
+# All documented endpoints require a bearer token. Without this requirement Swagger UI
+# does not send the token, even after a successful "Authorize". "SecurityScheme" is the
+# OIDC scheme Quarkus adds automatically (quarkus.smallrye-openapi.security-scheme-name).
+security:
+  - SecurityScheme: []
 paths:
   /api/ris-synergy/funding/v1/annotated-calls/university/{universityRisId}:
     get:
